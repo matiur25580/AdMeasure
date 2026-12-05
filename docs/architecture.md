@@ -4,23 +4,25 @@
 
 - `apps/web`: React + TypeScript interface built with Vite.
 - `apps/api`: Express + TypeScript HTTP API.
-- MongoDB is the intended persistence layer; Mongoose is installed for future marketing-domain persistence. No campaign, spend or attribution collections are claimed in this milestone.
+- MongoDB/Mongoose persists accounts, organizations, memberships and sessions. Marketing-domain collections are future milestones.
 
 ## API conventions
 
 - Version routes under `/api/v1`.
 - Return structured JSON errors with stable machine-readable codes.
 - Validate environment variables at process startup.
-- Apply Helmet, bounded JSON parsing and explicit CORS origin.
+- Apply Helmet, bounded JSON parsing and explicit credentialed CORS.
 - Keep health checks independent of MongoDB availability.
 
-## Marketing data handling
+## Security and marketing data handling
 
-- Use synthetic campaigns, spend and conversion examples in development and tests.
-- Do not commit ad-platform credentials, customer identifiers, personal data or proprietary campaign exports.
-- Future integrations should use scoped credentials and documented ingestion contracts.
-- Attribution outputs should expose model assumptions and input coverage; avoid presenting modeled results as observed facts.
+- Passwords use scrypt with independent random salts.
+- Access JWTs are short-lived and signed with HMAC-SHA256; protected requests also check persisted session and active account state.
+- Refresh tokens are opaque random values, stored as SHA-256 digests and rotated atomically.
+- Refresh cookies are HttpOnly, SameSite=Strict and Secure in production.
+- Membership is resolved server-side for every organization-scoped request.
+- Use synthetic campaign and conversion data. Do not commit ad-platform credentials, customer identifiers, personal data or proprietary campaign exports.
 
 ## Current limitations
 
-This foundation does not yet provide authentication, organization tenancy, campaign registry, budget management, channel integrations, tracking events, conversion ingestion, audience segmentation, attribution modeling, ROI calculations, dashboards or analytics.
+No MFA/SSO, email verification, password reset, rate limiting, account lockout, invitation delivery, key rotation, independent security review, campaign registry, budget management, platform connectors, tracking/conversion ingestion, audience segmentation, attribution modeling, ROI calculations or analytics.
