@@ -32,3 +32,17 @@ All campaign routes require a bearer access token and active membership in the o
 - `POST /api/v1/organizations/:organizationId/campaigns/:campaignId/activate`, `/pause`, `/complete` — validated lifecycle transitions.
 
 Campaign managers create and submit plans. Owners/admins/finance reviewers approve or reject, and creators cannot review their own submissions. Allocations must be unique by channel and their sum cannot exceed the total budget. Currency values are stored as integer minor units. Campaign lifecycle events are append-only through the application API.
+
+## Campaign and budget registry
+
+All campaign routes require a bearer access token and active membership in the organization identified by the route. The API resolves membership server-side.
+
+- `GET /api/v1/organizations/:organizationId/campaigns?page=1&limit=20&status=draft&q=...` — tenant-scoped listing and filters.
+- `POST /api/v1/organizations/:organizationId/campaigns` — create a draft with campaign code, objective, currency, date window, total budget in minor currency units and channel allocations.
+- `GET /api/v1/organizations/:organizationId/campaigns/:campaignId` — campaign plus lifecycle event history.
+- `PATCH /api/v1/organizations/:organizationId/campaigns/:campaignId` — edit draft/rejected campaign plans.
+- `POST /api/v1/organizations/:organizationId/campaigns/:campaignId/submit` — submit a draft for approval.
+- `PATCH /api/v1/organizations/:organizationId/campaigns/:campaignId/decision` — finance, owner or admin approval/rejection.
+- `POST /api/v1/organizations/:organizationId/campaigns/:campaignId/activate`, `/pause`, `/complete` — guarded lifecycle transitions.
+
+Campaign codes are unique within a tenant. Channel allocations must be unique and their sum cannot exceed the total budget. Campaign creator self-approval is blocked. Lifecycle events are recorded in a separate append-only collection. Amounts are stored as integer minor units (for example, cents).
