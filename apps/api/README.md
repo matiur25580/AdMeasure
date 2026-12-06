@@ -61,3 +61,17 @@ All endpoints require authentication and active membership in the organization p
 - `POST /api/v1/organizations/:organizationId/intelligence/attribution-models/:modelId/activate` or `/archive` — select one active definition per organization.
 
 Conversion ingestion checks consent, active tracking link, active campaign, campaign schedule, currency, event-time range and organization-scoped idempotency. Rejected events return structured quality errors and are not persisted.
+
+## Tracking and conversion intelligence
+
+All endpoints are nested under `/api/v1/organizations/:organizationId/intelligence` and require a bearer access token plus server-resolved active organization membership.
+
+- `GET /tracking-links` and `POST /tracking-links` — list and create tenant-scoped UTM tracking links for approved/active campaigns.
+- `PATCH /tracking-links/:trackingLinkId/status` — pause or reactivate a link.
+- `POST /touchpoints` — record consented click/page-view touchpoints against an active tracking link.
+- `POST /conversions` and `GET /conversions` — ingest/list conversions with idempotent event keys, consent, campaign-window and currency checks.
+- `GET /quality` — accepted conversion/touchpoint and value summary.
+- `GET /attribution-models`, `POST /attribution-models` and `POST /attribution-models/:modelId/activate` — define versioned first-touch, last-touch, linear or position-based models.
+- `POST /attribution-preview` — explain the touchpoint credits for one conversion under the selected active model.
+
+Journey keys are never stored in plaintext: the API stores SHA-256 hashes and uses them only to join consented touchpoints to conversion events. Conversion event keys are unique within an organization. Attribution preview uses a configured lookback window and reconciles allocated minor currency units exactly to the conversion value.
