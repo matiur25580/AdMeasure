@@ -2,7 +2,7 @@ import {Router} from "express";
 import {z} from "zod";
 import {Campaign,CampaignEvent} from "../models/index.js";
 import {requireAuth,requireOrganizationRole} from "../middleware/auth.js";
-export const campaignRouter=Router();
+export const campaignRouter=Router({mergeParams:true});
 const channels=["search","social","display","video","email","affiliate","influencer","offline","other"] as const;
 const objectives=["awareness","traffic","leads","conversions","engagement","retention"] as const;
 const allocation=z.object({channel:z.enum(channels),budgetCents:z.number().int().positive().max(100000000000)});
