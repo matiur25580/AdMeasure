@@ -4,7 +4,7 @@
 
 - `apps/web`: React + TypeScript interface built with Vite.
 - `apps/api`: Express + TypeScript HTTP API.
-- MongoDB/Mongoose persists accounts, organizations, memberships, sessions, campaigns and append-only campaign lifecycle events.
+- MongoDB/Mongoose persists accounts, organizations, memberships, sessions, campaigns, channel allocations and append-only campaign lifecycle events.
 
 ## API conventions
 
@@ -25,4 +25,4 @@
 
 ## Current limitations
 
-No MFA/SSO, email verification, password reset, rate limiting, account lockout, invitation delivery, key rotation, independent security review, campaign registry, budget management, platform connectors, tracking/conversion ingestion, audience segmentation, attribution modeling, ROI calculations or analytics.
+No MFA/SSO, email verification, password reset, rate limiting, account lockout, invitation delivery, key rotation, independent security review, platform connectors, tracking/conversion ingestion, audience segmentation, attribution modeling, ROI calculations or analytics.
