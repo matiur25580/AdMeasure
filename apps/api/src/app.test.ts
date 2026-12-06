@@ -15,3 +15,15 @@ describe("AdMeasure API foundation",()=>{
   expect(response.body.error.code).toBe("NOT_FOUND");
  });
 });
+
+describe("AdMeasure campaign tenant boundary",()=>{
+ it("requires an authenticated organization member before listing campaigns",async()=>{
+  const response=await request(app).get("/api/v1/organizations/507f1f77bcf86cd799439011/campaigns");
+  expect(response.status).toBe(401);
+  expect(response.body.error.code).toBe("UNAUTHENTICATED");
+ });
+ it("requires authentication before campaign creation",async()=>{
+  const response=await request(app).post("/api/v1/organizations/507f1f77bcf86cd799439011/campaigns").send({campaignCode:"Q1",name:"Q1 growth",objective:"conversions",budgetCents:100000,currency:"USD",startsAt:"2027-01-01",endsAt:"2027-02-01",channelAllocations:[{channel:"search",budgetCents:50000}]});
+  expect(response.status).toBe(401);
+ });
+});
