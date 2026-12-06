@@ -1,4 +1,4 @@
-import {useEffect,useState,type FormEvent} from "react";
+import {useEffect,useState,type FormEvent} from "react";\nimport {IntelligenceWorkspace} from "./IntelligenceWorkspace";
 const API=import.meta.env.VITE_API_URL??"http://localhost:4000/api/v1";
 type Mode="register"|"login";type Profile={id:string;name:string;email:string};type Org={id:string;name:string;role:string};type Campaign={_id:string;campaignCode:string;name:string;objective:string;status:string;budgetCents:number;currency:string;startsAt:string;endsAt:string;channelAllocations:{channel:string;budgetCents:number}[];createdBy:string;rejectionComment?:string};type TrackingLink={_id:string;code:string;label:string;channel:string;destinationUrl:string;status:string;campaignId:string};type Conversion={_id:string;eventKey:string;eventType:string;occurredAt:string;valueCents:number;currency:string;channel:string;qualityStatus:string};type Attribution={_id:string;name:string;modelType:string;lookbackDays:number;status:string};
 export function App(){
