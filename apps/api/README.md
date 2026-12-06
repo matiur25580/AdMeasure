@@ -46,3 +46,32 @@ All campaign routes require a bearer access token and active membership in the o
 - `POST /api/v1/organizations/:organizationId/campaigns/:campaignId/activate`, `/pause`, `/complete` — guarded lifecycle transitions.
 
 Campaign codes are unique within a tenant. Channel allocations must be unique and their sum cannot exceed the total budget. Campaign creator self-approval is blocked. Lifecycle events are recorded in a separate append-only collection. Amounts are stored as integer minor units (for example, cents).
+
+## Tracking and conversion intelligence
+
+All endpoints require authentication and active membership in the organization path. The service never accepts customer names, emails, phone numbers, device identifiers or other direct customer identifiers in conversion payloads.
+
+- `GET /api/v1/organizations/:organizationId/intelligence/tracking-links` — list tenant-scoped tracking records.
+- `POST /api/v1/organizations/:organizationId/intelligence/tracking-links` — create an opaque tracking code linked to an approved/active campaign, channel and HTTP(S) destination.
+- `PATCH /api/v1/organizations/:organizationId/intelligence/tracking-links/:trackingLinkId/status` — pause/reactivate a tracking record.
+- `POST /api/v1/organizations/:organizationId/intelligence/conversions` — ingest a conversion with idempotency key, event time, value, currency, tracking code and explicit consent flag.
+- `GET /api/v1/organizations/:organizationId/intelligence/conversions?page=1&limit=20&campaignId=...` — list accepted events and aggregate accepted-event quality totals.
+- `GET /api/v1/organizations/:organizationId/intelligence/attribution-models` — list model definitions.
+- `POST /api/v1/organizations/:organizationId/intelligence/attribution-models` — define first-touch, last-touch, linear or position-based model and 1–90 day lookback.
+- `POST /api/v1/organizations/:organizationId/intelligence/attribution-models/:modelId/activate` or `/archive` — select one active definition per organization.
+
+Conversion ingestion checks consent, active tracking link, active campaign, campaign schedule, currency, event-time range and organization-scoped idempotency. Rejected events return structured quality errors and are not persisted.
+
+## Tracking and conversion intelligence
+
+All endpoints are nested under `/api/v1/organizations/:organizationId/intelligence` and require a bearer access token plus server-resolved active organization membership.
+
+- `GET /tracking-links` and `POST /tracking-links` — list and create tenant-scoped UTM tracking links for approved/active campaigns.
+- `PATCH /tracking-links/:trackingLinkId/status` — pause or reactivate a link.
+- `POST /touchpoints` — record consented click/page-view touchpoints against an active tracking link.
+- `POST /conversions` and `GET /conversions` — ingest/list conversions with idempotent event keys, consent, campaign-window and currency checks.
+- `GET /quality` — accepted conversion/touchpoint and value summary.
+- `GET /attribution-models`, `POST /attribution-models` and `POST /attribution-models/:modelId/activate` — define versioned first-touch, last-touch, linear or position-based models.
+- `POST /attribution-preview` — explain the touchpoint credits for one conversion under the selected active model.
+
+Journey keys are never stored in plaintext: the API stores SHA-256 hashes and uses them only to join consented touchpoints to conversion events. Conversion event keys are unique within an organization. Attribution preview uses a configured lookback window and reconciles allocated minor currency units exactly to the conversion value.

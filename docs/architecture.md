@@ -25,4 +25,4 @@
 
 ## Current limitations
 
-No MFA/SSO, email verification, password reset, rate limiting, account lockout, invitation delivery, key rotation, independent security review, platform connectors, tracking/conversion ingestion, audience segmentation, attribution modeling, ROI calculations or analytics.
+No MFA/SSO, email verification, password reset, rate limiting, account lockout, invitation delivery, key rotation, independent security review, external ad-platform connectors, automated spend imports, audience segmentation, ROI calculations or cross-channel analytics.
