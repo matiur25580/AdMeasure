@@ -18,3 +18,17 @@ Access tokens use `Authorization: Bearer <token>`. Refresh tokens are HttpOnly, 
 Roles: owner, admin, campaign_manager, marketing_analyst, finance, viewer. Only owners can grant admin; owner membership cannot be changed through member administration.
 
 Use a unique `JWT_SECRET` (32+ characters) in production. MFA, email verification, password reset, rate limiting, invitations, external SSO, refresh-family replay detection and independent security review are not included.
+
+## Campaign and budget registry
+
+All campaign routes require a bearer access token and active membership in the organization identified in the route. The API resolves the member role server-side; a supplied organization ID is never authorization.
+
+- `GET /api/v1/organizations/:organizationId/campaigns?page=1&limit=20&status=draft&q=spring` — tenant-scoped, paginated search.
+- `POST /api/v1/organizations/:organizationId/campaigns` — create a draft with campaign code, objective, total budget in minor currency units, date range and channel allocations.
+- `GET /api/v1/organizations/:organizationId/campaigns/:campaignId` — campaign and lifecycle event history.
+- `PATCH /api/v1/organizations/:organizationId/campaigns/:campaignId` — revise a draft or rejected plan.
+- `POST /api/v1/organizations/:organizationId/campaigns/:campaignId/submit` — submit for finance/admin review.
+- `PATCH /api/v1/organizations/:organizationId/campaigns/:campaignId/decision` — body `{ "decision": "approve" | "reject", "comment": "..." }`.
+- `POST /api/v1/organizations/:organizationId/campaigns/:campaignId/activate`, `/pause`, `/complete` — validated lifecycle transitions.
+
+Campaign managers create and submit plans. Owners/admins/finance reviewers approve or reject, and creators cannot review their own submissions. Allocations must be unique by channel and their sum cannot exceed the total budget. Currency values are stored as integer minor units. Campaign lifecycle events are append-only through the application API.
