@@ -23,7 +23,7 @@ Campaign listing supports bounded pagination, status filtering and a sanitized t
 - Rejections require a review comment.
 - Allowed lifecycle: draft → pending approval → approved/rejected → active → paused/completed.
 - Activation is restricted to the campaign's configured date window.
-- Every create, update, submit, decision and lifecycle transition appends a campaign event with actor, old/new status and optional comment.
+- Every create, update, submit, decision and lifecycle transition appends a campaign event with actor, old/new status and optional comment. Approval/rejection decisions update the pending campaign and append their audit event in one MongoDB transaction. A conditional status update prevents competing reviewers from both deciding the same submission; standalone MongoDB deployments fail closed with `503 CAMPAIGN_TRANSACTIONS_REQUIRED`.
 
 ## Tenant boundary
 
@@ -34,5 +34,5 @@ The nested campaign router inherits the organization route parameter. Authentica
 - No ad-platform connector, spend ingestion, tracking pixel, conversion event pipeline, attribution model or ROI calculation is included in this milestone.
 - No currency conversion is performed. Each campaign uses one declared currency.
 - Budget approvals are workflow records, not purchase orders or accounting commitments.
-- Campaign writes and audit event inserts are separate MongoDB writes rather than a multi-document transaction; production deployment should use transactions or an outbox for strict event/state consistency.
+- Campaign create, edit, submission and general lifecycle transitions still use separate state and event writes; the approval/rejection decision path is transactional. Configure MongoDB as a replica set or sharded cluster to support atomic campaign decisions.
 - Use synthetic campaign data only. Do not commit ad-platform credentials, customer identifiers, personal data or proprietary campaign exports.
