@@ -28,7 +28,7 @@ Models define a 1–90 day lookback window. A single active model is enforced pe
 
 ## Explainable preview
 
-The attribution preview accepts one conversion event and one active model, finds consented touchpoints sharing the same hashed journey key within the lookback window, orders them deterministically, computes normalized weights, and allocates integer minor units using largest-remainder rounding. The returned credits sum to 100% and allocated value reconciles exactly to the conversion amount.
+The attribution preview accepts one conversion event and one active model, finds only touchpoints with `consentCaptured: true` sharing the same hashed journey key within the lookback window, orders them deterministically, computes normalized weights, and allocates integer minor units using largest-remainder rounding. Historical or directly inserted records without explicit consent are excluded from attribution. The returned credits sum to 100% and allocated value reconciles exactly to the conversion amount.
 
 No eligible touchpoints yields an explicit empty attribution result rather than invented channel credit.
 
