@@ -45,7 +45,7 @@ intelligenceRouter.post("/spend",requireOrganizationRole("owner","admin","financ
  if(!campaign){res.status(404).json({error:{code:"CAMPAIGN_NOT_AVAILABLE",message:"Spend records require an active, paused or completed campaign in this organization."}});return;}
  if(!campaign.channelAllocations.some((allocation:any)=>allocation.channel===input.channel)){res.status(400).json({error:{code:"CHANNEL_NOT_ALLOCATED",message:"Spend channel must have a budget allocation on this campaign."}});return;}
  if(input.currency.toUpperCase()!==campaign.currency){res.status(422).json({error:{code:"CURRENCY_MISMATCH",message:"Spend currency must match the campaign currency."}});return;}
- if(input.spentAt<campaign.startsAt||input.spentAt>campaign.endsAt){res.status(422).json({error:{code:"SPEND_OUTSIDE_CAMPAIGN_WINDOW",message:"Spend date must fall within the campaign schedule."}});return;}
+ const campaignEnd=new Date(campaign.endsAt);campaignEnd.setUTCHours(23,59,59,999);if(input.spentAt<campaign.startsAt||input.spentAt>campaignEnd){res.status(422).json({error:{code:"SPEND_OUTSIDE_CAMPAIGN_WINDOW",message:"Spend date must fall within the campaign schedule."}});return;}
  try{
   const item=await CampaignSpend.create({...input,currency:input.currency.toUpperCase(),organizationId,createdBy:req.auth!.userId});
   res.status(201).json({spend:item});
